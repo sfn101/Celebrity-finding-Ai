@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Moon, Sun, Search, ArrowLeft, Instagram, Twitter, Facebook, ExternalLink, X, ChevronLeft, ChevronRight, Download, Settings, LogOut, Trash2, Edit, Eye, Shield } from 'lucide-react';
 import { searchCelebrity, getAllCelebrities, getAllCelebritiesAdmin, searchCelebritiesInDatabase, healthCheck, adminLogin, adminLogout, checkAuth, updateCelebrity, deleteCelebrity, searchCelebrityByName } from './apiService.js';
-import { testConnection } from './connectionTest.js';
 
 // Theme Context
 const ThemeContext = createContext();
@@ -1184,18 +1183,30 @@ const AppContent = () => {
         const checkConnection = async (retries = 2) => {
             for (let i = 0; i < retries; i++) {
                 try {
-                    const result = await testConnection();
+                    const health = await healthCheck();
+                    const result = {
+                        success: true,
+                        message: 'Backend connection successful!',
+                        health
+                    };
                     setConnectionStatus(result);
-                    if (result.success) {
-                        console.log('✅ Backend connected');
-                        return;
-                    }
+                    console.log('✅ Backend connected');
+                    return;
                     // If failed and has more retries, wait and try again
                     if (i < retries - 1) {
                         await new Promise(resolve => setTimeout(resolve, 1000));
                     }
                 } catch (error) {
                     console.warn(`Connection attempt ${i + 1} failed:`, error.message);
+                    // Set error result for this attempt
+                    const errorResult = {
+                        success: false,
+                        message: 'Failed to connect to backend. Make sure the Flask server is running on http://localhost:5000',
+                        error: error.message
+                    };
+                    if (i === retries - 1) {
+                        setConnectionStatus(errorResult);
+                    }
                     if (i < retries - 1) {
                         await new Promise(resolve => setTimeout(resolve, 1000));
                     }

@@ -1,4 +1,3 @@
-# %%
 import os
 import asyncio
 import time
@@ -22,7 +21,7 @@ TIMEOUT_SECONDS = 30
 CACHE_DURATION = 3600  # 1 hour in seconds
 MAX_TOKENS_PER_REQUEST = 1000
 
-model = "openai/gpt-oss-20b"
+model = "openai/gpt-4.1-mini"
 
 # Configure OpenAI client with timeout and retry settings
 llm = OpenAI(
@@ -57,7 +56,7 @@ class SocialMediaLinks(BaseModel):
     facebook: str | None = None
 
 # Set up basic logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.WARNING, format='%(asctime)s - %(levelname)s - %(message)s')
 
 def _get_cache_key(query: str, include_images: bool) -> str:
     """Generate a cache key for search queries"""
@@ -558,15 +557,4 @@ def parse_celebrity_info_safe(answer: str) -> CelebrityInfo:
         return parse_celebrity_info_fallback(answer)
 
 
-# %%
 
-""" # %%
-
-result = starfinder("who is mather terisa", system_prompt, tools, max_iterations=3)
-
-print(result)
-
-info = parse_celebrity_info(result)
-print(info)
-
-# %% """

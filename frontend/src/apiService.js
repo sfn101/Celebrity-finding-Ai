@@ -6,12 +6,12 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 class ApiService {
   constructor() {
     this.baseUrl = API_BASE_URL;
-    console.log('🔗 ApiService initialized with baseUrl:', this.baseUrl);
+
   }
 
   // Generic fetch wrapper with error handling
   async fetchWithErrorHandling(url, options = {}) {
-    console.log('🌐 API Request:', options.method || 'GET', url);
+
     try {
       const response = await fetch(url, {
         credentials: 'include', // Include cookies for session management
