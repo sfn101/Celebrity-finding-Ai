@@ -402,6 +402,55 @@ const CelebrityEditModal = ({ celebrity, isOpen, onClose, onUpdate }) => {
                             />
                         </div>
 
+                        {/* Character Information */}
+                        <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg space-y-4">
+                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Character Information</h3>
+
+                            <div className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    id="fictional_character"
+                                    checked={formData.fictional_character}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, fictional_character: e.target.checked }))}
+                                    className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    disabled={loading}
+                                />
+                                <label htmlFor="fictional_character" className="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    This is a fictional character
+                                </label>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Actor Name (if fictional character)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.actor_name}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, actor_name: e.target.value }))}
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                        placeholder="e.g. Ryan Reynolds"
+                                        disabled={loading}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        From Work (movie, show, book, etc.)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.from_work}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, from_work: e.target.value }))}
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                        placeholder="e.g. Deadpool, Marvel Universe"
+                                        disabled={loading}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -817,7 +866,10 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
     const validImages = celebrity.images?.filter(img => img && img.trim() !== '') || [];
     const hasImages = validImages.length > 0;
 
-    const fallbackImage = `https://placehold.co/300x300/7C3AED/FFFFFF?text=${celebrity.first_name[0]}${celebrity.last_name[0]}`;
+    // Safe fallback image with proper null checks
+    const firstName = celebrity.first_name || 'Unknown';
+    const lastName = celebrity.last_name || 'Unknown';
+    const fallbackImage = `https://placehold.co/300x300/7C3AED/FFFFFF?text=${firstName[0]}${lastName[0]}`;
 
     const handleImageLoad = () => {
         setImageLoading(false);
@@ -868,7 +920,7 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
                                 )}
                                 <img
                                     src={hasImages ? validImages[selectedImageIndex] : fallbackImage}
-                                    alt={`${celebrity.first_name} ${celebrity.last_name}`}
+                                    alt={`${firstName} ${lastName}`}
                                     className="w-full h-full object-cover"
                                     onLoad={handleImageLoad}
                                     onError={handleImageError}
@@ -924,7 +976,7 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
                                     >
                                         <img
                                             src={image}
-                                            alt={`${celebrity.first_name} ${celebrity.last_name} - Image ${index + 1}`}
+                                            alt={`${firstName} ${lastName} - Image ${index + 1}`}
                                             className="w-full h-full object-cover"
                                             onError={(e) => {
                                                 e.target.src = fallbackImage;
@@ -959,7 +1011,7 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
                                     >
                                         <img
                                             src={image}
-                                            alt={`${celebrity.first_name} ${celebrity.last_name} - Image ${index + 1}`}
+                                            alt={`${firstName} ${lastName} - Image ${index + 1}`}
                                             className="w-full h-full object-cover"
                                             onError={(e) => {
                                                 e.target.src = fallbackImage;
@@ -983,38 +1035,67 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
                         </h2>
                     )}
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                        {celebrity.first_name} {celebrity.last_name}
+                        {firstName} {lastName}
                     </h3>
                     <p className="text-gray-600 dark:text-gray-300 mt-1">
-                        Age {celebrity.age} • Born {new Date(celebrity.date_of_birth).toLocaleDateString('en-US', {
+                        Age {celebrity.age || 'Unknown'} • Born {celebrity.date_of_birth ? new Date(celebrity.date_of_birth).toLocaleDateString('en-US', {
                             year: 'numeric',
                             month: 'long',
                             day: 'numeric'
-                        })}
+                        }) : 'Unknown'}
                     </p>
                 </div>
 
                 {/* Description */}
-                <div className="mb-6">
-                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm">
-                        {celebrity.description}
-                    </p>
-                </div>
+                {celebrity.description && (
+                    <div className="mb-6">
+                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-sm">
+                            {celebrity.description}
+                        </p>
+                    </div>
+                )}
+
+                {/* Character Information */}
+                {(celebrity.fictional_character || celebrity.actor_name || celebrity.from_work) && (
+                    <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        {celebrity.fictional_character && (
+                            <div className="flex items-center gap-2 mb-2">
+                                <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs font-medium">
+                                    Fictional Character
+                                </span>
+                            </div>
+                        )}
+                        {celebrity.actor_name && (
+                            <div className="mb-2">
+                                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Portrayed by: </span>
+                                <span className="text-sm text-gray-800 dark:text-gray-200 font-medium">{celebrity.actor_name}</span>
+                            </div>
+                        )}
+                        {celebrity.from_work && (
+                            <div>
+                                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">From: </span>
+                                <span className="text-sm text-gray-800 dark:text-gray-200 font-medium">{celebrity.from_work}</span>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* Known For Tags */}
-                <div className="mb-6">
-                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Known For:</h4>
-                    <div className="flex flex-wrap gap-2">
-                        {celebrity.known_for.map((item, index) => (
-                            <span
-                                key={index}
-                                className="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 rounded-full text-xs font-medium"
-                            >
-                                {item}
-                            </span>
-                        ))}
+                {celebrity.known_for && celebrity.known_for.length > 0 && (
+                    <div className="mb-6">
+                        <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Known For:</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {celebrity.known_for.map((item, index) => (
+                                <span
+                                    key={index}
+                                    className="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 rounded-full text-xs font-medium"
+                                >
+                                    {item}
+                                </span>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* Social Media Links */}
                 <SocialMediaLinks
@@ -1030,7 +1111,7 @@ const CelebrityCard = ({ celebrity, className = "" }) => {
                 initialIndex={lightboxImageIndex}
                 isOpen={lightboxOpen}
                 onClose={closeLightbox}
-                celebrityName={`${celebrity.first_name} ${celebrity.last_name}`}
+                celebrityName={`${firstName} ${lastName}`}
             />
         </div>
     );

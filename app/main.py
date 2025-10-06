@@ -10,7 +10,7 @@ from werkzeug.exceptions import HTTPException
 # Import database models and session management
 from .models.models import Celebrity, User, SessionLocal, Base, engine
 # Import agent functions  
-from .services.agent import starfinder, parse_celebrity_info, system_prompt, tools
+from .services.agent import starfinder, parse_celebrity_info_safe, system_prompt, tools
 
 # Load environment variables
 load_dotenv()
@@ -308,7 +308,7 @@ def chat():
             })
         
         # Parse celebrity information from agent response
-        celebrity_info = parse_celebrity_info(agent_response)
+        celebrity_info = parse_celebrity_info_safe(agent_response)
         
         if not celebrity_info or not celebrity_info.first_name:
             return jsonify({
@@ -548,7 +548,7 @@ def search_celebrity_public():
             })
         
         # Parse celebrity information from agent response
-        celebrity_info = parse_celebrity_info(agent_response)
+        celebrity_info = parse_celebrity_info_safe(agent_response)
         
         if not celebrity_info or not celebrity_info.first_name:
             return jsonify({
@@ -937,7 +937,7 @@ def update_celebrity_by_id(celebrity_id):
             }), 500
         
         # Parse new celebrity information
-        fresh_info = parse_celebrity_info(agent_response)
+        fresh_info = parse_celebrity_info_safe(agent_response)
         
         if not fresh_info or not fresh_info.first_name:
             return jsonify({

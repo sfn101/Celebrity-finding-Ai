@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 sys.path.append(os.path.dirname(__file__))
 
 from app.models.models import Celebrity, SessionLocal
-from app.services.agent import starfinder, parse_celebrity_info, system_prompt, tools
+from app.services.agent import starfinder, parse_celebrity_info_safe, system_prompt, tools
 import logging
 
 # Setup logging
@@ -33,7 +33,7 @@ def update_celebrity_images(celebrity, session):
             return False, "No agent response"
         
         # Parse new information
-        fresh_info = parse_celebrity_info(agent_response)
+        fresh_info = parse_celebrity_info_safe(agent_response)
         
         if not fresh_info or not fresh_info.images:
             logging.info(f"No new images found for {search_query}")
