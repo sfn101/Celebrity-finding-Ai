@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend-Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .info {
+            background-color: #cce7ff;
+            border: 1px solid #b8daff;
+            color: #004085;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔗 Frontend-Backend Connection Test</h1>
+
+    <div class="test-result info">
+        <strong>Configuration:</strong><br>
+        Frontend URL: http://localhost:3000<br>
+        Backend API URL: http://localhost:5000<br>
+        Environment VITE_API_URL: <span id="api-url">Loading...</span>
+    </div>
+
+    <button onclick="testHealthCheck()">Test Health Check</button>
+    <button onclick="testChatAPI()">Test Chat API</button>
+    <button onclick="testGetAllCelebrities()">Test Get All Celebrities</button>
+    <button onclick="clearResults()">Clear Results</button>
+
+    <div id="results"></div>
+
+    <script type="module">
+        // Display current API URL from environment
+        document.getElementById('api-url').textContent = import.meta.env.VITE_API_URL || 'Not set (using default http://localhost:5000)';
+
+        // Import API functions
+        import { healthCheck, searchCelebrity, getAllCelebrities } from '/src/apiService.js';
+
+        // Make functions globally available
+        window.testHealthCheck = async () => {
+            addResult('Testing health check...', 'info');
+            try {
+                const result = await healthCheck();
+                addResult(`✅ Health check passed: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                addResult(`❌ Health check failed: ${error.message}`, 'error');
+                console.error('Health check error:', error);
+            }
+        };
+
+        window.testChatAPI = async () => {
+            addResult('Testing chat API with Albert Einstein...', 'info');
+            try {
+                const result = await searchCelebrity('Albert Einstein');
+                addResult(`✅ Chat API success: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                addResult(`❌ Chat API failed: ${error.message}`, 'error');
+                console.error('Chat API error:', error);
+            }
+        };
+
+        window.testGetAllCelebrities = async () => {
+            addResult('Testing get all celebrities...', 'info');
+            try {
+                const result = await getAllCelebrities();
+                addResult(`✅ Get all celebrities success: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                addResult(`❌ Get all celebrities failed: ${error.message}`, 'error');
+                console.error('Get all celebrities error:', error);
+            }
+        };
+
+        window.clearResults = () => {
+            document.getElementById('results').innerHTML = '';
+        };
+
+        function addResult(message, type) {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<pre>${message}</pre>`;
+            resultsDiv.appendChild(div);
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+
+        // Auto-run health check on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                addResult('🚀 Connection test page loaded. Running automatic health check...', 'info');
+                window.testHealthCheck();
+            }, 1000);
+        });
+
+        // Log fetch requests for debugging
+        const originalFetch = window.fetch;
+        window.fetch = async (...args) => {
+            console.log('🌐 Fetch request:', args[0], args[1]);
+            try {
+                const response = await originalFetch(...args);
+                console.log('📡 Fetch response:', response.status, response.statusText);
+                return response;
+            } catch (error) {
+                console.error('❌ Fetch error:', error);
+                throw error;
+            }
+        };
+    </script>
+</body>
+
+</html>

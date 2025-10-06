@@ -1,23 +1,18 @@
-# Chatbot Website Development Plan
+# Simple Chatbot Website Plan
 
-## 1. Backend (Flask)
+## Backend (Flask)
 
 - **API Endpoints**:
-  - `/chat`: Accepts user messages, returns agent responses.
-  - `/history`: Returns chat history for a user/session.
-  - `/celebrity`: Stores/retrieves celebrity data.
-- **Agent Integration**: Move your agent code into a Python module/class that Flask can call.
+  - `/chat`: Accepts a user prompt, returns agent response.
+  - `/celebrity`: Stores/retrieves celebrity info.
+- **Agent Integration**: Agent code as a callable function.
 - **Database Models**:
-  - **User**: For user/session management.
-  - **Message**: Stores each chat message (user/agent).
   - **Celebrity**: Stores structured celebrity info (name, age, images, description, etc.).
-- **Persistence**: Use SQLAlchemy to interact with PostgreSQL.
+- **Persistence**: Use SQLAlchemy with PostgreSQL.
 
-## 2. Database (PostgreSQL)
+## Database (PostgreSQL)
 
-- **Tables**:
-  - `users` (id, username, etc.)
-  - `messages` (id, user_id, content, role, timestamp)
+- **Table**:
   - `celebrities` (
     id,
     nickname,
@@ -35,13 +30,18 @@
     twitter, -- str, nullable
     facebook -- str, nullable
     )
-- **Setup**: Use Alembic for migrations.
 
-## 3. Frontend (React)
+## Frontend (React)
 
-- **Chat UI**: Input box, message list, loading indicator.
+- **Chat UI**: Input box, message display.
 - **Celebrity Info Display**: Show structured data (images, description, etc.).
 - **API Calls**: Use `fetch` or `axios` to interact with Flask backend.
+
+## Notes
+
+- No chat history.
+- No user/session management.
+- Anyone can use the website.
 
 ## 4. What You’re Missing
 

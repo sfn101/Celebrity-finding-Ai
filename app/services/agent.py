@@ -1,3 +1,4 @@
+# %%
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -102,6 +103,11 @@ Your task:
 4. When you have enough information, provide a comprehensive answer starting with "Answer:"
 
 Rules:
+- the answer must be in english even if the user asks in another language, convert the name to english if needed
+- never make up information
+- never give fake images, dont be lazy use the search tool to find images
+- dont use images from wikimedia unless its from the search tool
+- if user specifically asks for images, use the search tool to find images, use query like: "[full name] images, photos of [full name], face of [full name]"
 - If the user asks about something that's not a famous celebrity, respond with: "I'm sorry, but I can only provide information about famous celebrities. Please ask about a well-known person."
 - Use the search tool maximum 3 times to get complete information
 - after 3 searches, if you still don't have enough information, provide the best possible answer based on what you have
